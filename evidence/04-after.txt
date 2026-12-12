@@ -1,0 +1,29 @@
+$ kubectl -n web get deployments,pods -o wide
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                    SELECTOR
+deployment.apps/web-consumer   2/2     2            2           3m8s   busybox      radial/busyboxplus:curl   app=web-consumer
+
+NAME                               READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+pod/web-consumer-b8c786c7b-4b7th   1/1     Running   0          48s   10.244.5.4   worker-2   <none>           <none>
+pod/web-consumer-b8c786c7b-8cd8z   1/1     Running   0          52s   10.244.3.4   worker-1   <none>           <none>
+
+$ kubectl -n web exec web-consumer-b8c786c7b-4b7th -- curl -sS --connect-timeout 3 --max-time 10 -o /dev/null -w 'HTTP %{http_code}' http://auth-db.data.svc.cluster.local/
+HTTP 200
+$ kubectl -n web exec web-consumer-b8c786c7b-8cd8z -- curl -sS --connect-timeout 3 --max-time 10 -o /dev/null -w 'HTTP %{http_code}' http://auth-db.data.svc.cluster.local/
+HTTP 200
+$ kubectl -n web logs -l app=web-consumer --tail=60 --prefix=true | grep -F 'Welcome to nginx!'
+[pod/web-consumer-b8c786c7b-4b7th/busybox] <title>Welcome to nginx!</title>
+[pod/web-consumer-b8c786c7b-4b7th/busybox] <h1>Welcome to nginx!</h1>
+[pod/web-consumer-b8c786c7b-4b7th/busybox] <title>Welcome to nginx!</title>
+[pod/web-consumer-b8c786c7b-4b7th/busybox] <h1>Welcome to nginx!</h1>
+[pod/web-consumer-b8c786c7b-8cd8z/busybox] <title>Welcome to nginx!</title>
+[pod/web-consumer-b8c786c7b-8cd8z/busybox] <h1>Welcome to nginx!</h1>
+[pod/web-consumer-b8c786c7b-8cd8z/busybox] <title>Welcome to nginx!</title>
+[pod/web-consumer-b8c786c7b-8cd8z/busybox] <h1>Welcome to nginx!</h1>
+
+$ kubectl -n data logs deployment/auth-db --tail=6
+10.244.3.4 - - [09/Dec/2026:08:36:38 +0000] "GET / HTTP/1.1" 200 612 "-" "curl/7.35.0" "-"
+10.244.5.4 - - [09/Dec/2026:08:36:39 +0000] "GET / HTTP/1.1" 200 612 "-" "curl/7.35.0" "-"
+10.244.3.4 - - [09/Dec/2026:08:36:43 +0000] "GET / HTTP/1.1" 200 612 "-" "curl/7.35.0" "-"
+10.244.5.4 - - [09/Dec/2026:08:36:44 +0000] "GET / HTTP/1.1" 200 612 "-" "curl/7.35.0" "-"
+10.244.5.4 - - [09/Dec/2026:08:36:46 +0000] "GET / HTTP/1.1" 200 612 "-" "curl/7.35.0" "-"
+10.244.3.4 - - [09/Dec/2026:08:36:46 +0000] "GET / HTTP/1.1" 200 612 "-" "curl/7.35.0" "-"

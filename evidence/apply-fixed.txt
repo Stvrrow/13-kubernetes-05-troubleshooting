@@ -1,0 +1,3 @@
+deployment.apps/web-consumer configured
+deployment.apps/auth-db unchanged
+service/auth-db unchanged

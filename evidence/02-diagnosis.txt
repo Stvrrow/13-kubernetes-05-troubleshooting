@@ -1,0 +1,29 @@
+$ kubectl -n data get endpointslices -l kubernetes.io/service-name=auth-db
+NAME            ADDRESSTYPE   PORTS   ENDPOINTS    AGE
+auth-db-rs75s   IPv4          80      10.244.1.3   114s
+
+$ kubectl -n web get service
+No resources found in web namespace.
+
+$ kubectl -n web exec deployment/web-consumer -- cat /etc/resolv.conf
+search web.svc.cluster.local svc.cluster.local cluster.local
+nameserver 10.96.0.10
+options ndots:5
+
+$ kubectl -n web exec deployment/web-consumer -- curl -sSI --connect-timeout 3 --max-time 10 http://auth-db/
+curl: (6) Couldn't resolve host 'auth-db'
+command terminated with exit code 6
+
+[exit=6, expected=6]
+
+$ kubectl -n web exec deployment/web-consumer -- curl -sSI --connect-timeout 3 --max-time 10 http://auth-db.data.svc.cluster.local/
+HTTP/1.1 200 OK
+Server: nginx/1.19.1
+Date: Wed, 09 Dec 2026 08:35:33 GMT
+Content-Type: text/html
+Content-Length: 612
+Last-Modified: Tue, 07 Jul 2020 15:52:25 GMT
+Connection: keep-alive
+ETag: "5f049a39-264"
+Accept-Ranges: bytes
+

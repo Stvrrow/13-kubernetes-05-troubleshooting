@@ -1,0 +1,25 @@
+$ kubectl -n web get deployments,pods -o wide
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                    SELECTOR
+deployment.apps/web-consumer   2/2     2            2           112s   busybox      radial/busyboxplus:curl   app=web-consumer
+
+NAME                                READY   STATUS    RESTARTS   AGE    IP           NODE       NOMINATED NODE   READINESS GATES
+pod/web-consumer-64fc486bdf-7wp88   1/1     Running   0          112s   10.244.5.3   worker-2   <none>           <none>
+pod/web-consumer-64fc486bdf-pkphp   1/1     Running   0          112s   10.244.4.3   worker-4   <none>           <none>
+
+$ kubectl -n data get deployments,pods,services -o wide
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES         SELECTOR
+deployment.apps/auth-db   1/1     1            1           113s   nginx        nginx:1.19.1   app=auth-db
+
+NAME                           READY   STATUS    RESTARTS   AGE    IP           NODE       NOMINATED NODE   READINESS GATES
+pod/auth-db-849bffd554-2dvfn   1/1     Running   0          113s   10.244.1.3   worker-3   <none>           <none>
+
+NAME              TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE    SELECTOR
+service/auth-db   ClusterIP   10.110.66.42   <none>        80/TCP    113s   app=auth-db
+
+$ kubectl -n web logs -l app=web-consumer --tail=3 --prefix=true
+[pod/web-consumer-64fc486bdf-7wp88/busybox] curl: (6) Couldn't resolve host 'auth-db'
+[pod/web-consumer-64fc486bdf-7wp88/busybox] curl: (6) Couldn't resolve host 'auth-db'
+[pod/web-consumer-64fc486bdf-7wp88/busybox] curl: (6) Couldn't resolve host 'auth-db'
+[pod/web-consumer-64fc486bdf-pkphp/busybox] curl: (6) Couldn't resolve host 'auth-db'
+[pod/web-consumer-64fc486bdf-pkphp/busybox] curl: (6) Couldn't resolve host 'auth-db'
+[pod/web-consumer-64fc486bdf-pkphp/busybox] curl: (6) Couldn't resolve host 'auth-db'

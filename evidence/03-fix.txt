@@ -1,0 +1,27 @@
+$ diff -u manifests/task-original.yaml manifests/task-fixed.yaml
+--- manifests/task-original.yaml	2026-12-09 11:33:37.859076166 +0300
++++ manifests/task-fixed.yaml	2026-12-09 11:33:37.896294507 +0300
+@@ -17,7 +17,7 @@
+       - command:
+         - sh
+         - -c
+-        - while true; do curl auth-db; sleep 5; done
++        - while true; do curl auth-db.data.svc.cluster.local; sleep 5; done
+         image: radial/busyboxplus:curl
+         name: busybox
+ ---
+
+[exit=1, expected=1]
+
+$ kubectl -n web rollout status deployment/web-consumer --timeout=30s
+deployment "web-consumer" successfully rolled out
+
+$ kubectl -n web rollout history deployment/web-consumer
+deployment.apps/web-consumer 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+
+$ kubectl -n web get deployment web-consumer -o 'jsonpath={.spec.template.spec.containers[0].command[2]}'
+while true; do curl auth-db.data.svc.cluster.local; sleep 5; done
